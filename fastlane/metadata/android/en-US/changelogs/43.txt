@@ -1,0 +1,35 @@
+Everything the November audit found, fixed
+
+Logging and privacy:
+- A crash record is written immediately again. The severity had been uppercased
+  but one comparison was not, so crash records — stack trace and all — went to
+  the background writer and died with the process.
+- Sampling works again. The same kind of stale comparison had turned off the
+  1-in-5 sampling of the highest-volume events, which filled the log five times
+  faster than it should.
+- The log is never wiped. When it outgrows 512 KB the oldest records are trimmed
+  and the newest half is kept, instead of the whole file being deleted.
+- Records dropped when the writer falls behind, and times the log was trimmed,
+  are now counted and printed in the report's Log health section, so the log
+  never quietly loses data.
+- Cloud backup is off, and the backup rules exclude everything. The log no longer
+  goes to a Google backup or a device-to-device transfer. It stays on the phone
+  until you send it — as before, but now enforced.
+- The file-sharing provider no longer exposes the app's private files directory,
+  which is where the log lives.
+
+Releasing:
+- A release now fails if the keystore secret is missing, instead of silently
+  publishing an APK signed with the debug key.
+- The release workflow verifies the APK's signing certificate before publishing,
+  runs the unit tests and the logging-schema check, and fails if a release
+  already exists with no APK attached — the trap that left 1.40 with nothing to
+  download.
+
+Elsewhere:
+- The accessibility service is declared exported with the system-only bind
+  permission, which is what Android expects and what lets the bubble step aside
+  over payment apps.
+- The background glow reads its setting on resume instead of on every frame.
+- The store description no longer claims there is no diagnostics log, and the
+  first real phone screenshot is included.

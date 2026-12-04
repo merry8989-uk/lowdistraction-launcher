@@ -129,4 +129,38 @@ class LogFormatTest {
     fun `an unparseable timestamp is null rather than an exception`() {
         assertEquals(null, LogFormat.parseIso("not a timestamp"))
     }
+
+    // -------------------------------------------------------------- trimming
+
+    @Test
+    fun `trimming keeps the newest lines and drops the oldest`() {
+        val lines = listOf("one", "two", "three", "four")
+        // "four" is 5 bytes with its newline, "three" is 6 — so a 10-byte budget
+        // keeps exactly the newest two, and the two oldest are gone.
+        assertEquals(listOf("three", "four"), LogFormat.newestLines(lines, 10))
+    }
+
+    @Test
+    fun `trimming keeps the original order, oldest first`() {
+        assertEquals(
+            listOf("a", "b", "c"),
+            LogFormat.newestLines(listOf("a", "b", "c"), 100)
+        )
+    }
+
+    @Test
+    fun `a whole file that fits is kept whole`() {
+        val lines = listOf("first", "second")
+        assertEquals(lines, LogFormat.newestLines(lines, 1024))
+    }
+
+    @Test
+    fun `trimming with no budget keeps nothing`() {
+        assertTrue(LogFormat.newestLines(listOf("a", "b"), 0).isEmpty())
+    }
+
+    @Test
+    fun `trimming skips blank lines rather than counting them`() {
+        assertEquals(listOf("a"), LogFormat.newestLines(listOf("", "a", ""), 100))
+    }
 }

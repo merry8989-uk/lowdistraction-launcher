@@ -27,10 +27,18 @@ updates:
       - dependency-name: "org.jetbrains.kotlin:kotlin-gradle-plugin"
 
       # ------------------------------------------------- never in the APK
-      # Build-tooling transitives. Dependabot cannot resolve them in our
-      # dependency graph at all, so both version and security update jobs fail
-      # with dependency_not_found. They never ship, so they are ignored by name
-      # (which, unlike update-types, also applies to security updates).
+      # Build-tooling transitives. They never ship, and they are not in the
+      # dependency snapshot Gradle submits, so the updater cannot resolve them
+      # and the job fails with dependency_not_found.
+      #
+      # These entries stop the *version* update job from touching them. They do
+      # not stop the *security* update job: GitHub deliberately ignores these
+      # rules for security updates, so that job still runs, still cannot resolve
+      # the packages, and still fails. The run log of 2026-12-04 shows exactly
+      # that — every package in the failed job is listed below.
+      #
+      # The only way to clear that is to dismiss those alerts as "vulnerable code
+      # is not actually used", which is a security decision, not a config one.
       - dependency-name: "io.netty:*"
       - dependency-name: "com.google.guava:*"
       - dependency-name: "com.google.protobuf:*"

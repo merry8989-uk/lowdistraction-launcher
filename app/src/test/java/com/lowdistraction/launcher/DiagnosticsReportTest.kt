@@ -374,6 +374,23 @@ class DiagnosticsReportTest {
         assertEquals("nothing recorded yet", rows[0].value)
     }
 
+    @Test
+    fun `log health says plainly when nothing was lost`() {
+        val byKey = DiagnosticsReport.healthRows(listOf(event("screen_view")))
+            .associate { it.key to it.value }
+        assertEquals("0 — nothing was lost", byKey["Records dropped"])
+        assertEquals("0 — nothing was lost", byKey["Times the log was trimmed"])
+    }
+
+    @Test
+    fun `log health reports dropped records and trims rather than hiding them`() {
+        val byKey = DiagnosticsReport
+            .healthRows(listOf(event("screen_view")), dropped = 12, trims = 3)
+            .associate { it.key to it.value }
+        assertEquals("12 (writer fell behind)", byKey["Records dropped"])
+        assertEquals("3 (oldest records removed)", byKey["Times the log was trimmed"])
+    }
+
     // ----------------------------------------------------------------- signals
 
     @Test

@@ -8,7 +8,7 @@ bubble when you want one.
 It is also **unable to reach the internet**: the app ships with no internet
 permission at all, and a build-time check fails the build if that ever changes.
 
-Current version: **1.28** (`versionCode` 29) · Licence: **AGPL-3.0**
+Current version: **1.42** (`versionCode` 43) · Licence: **AGPL-3.0**
 
 ---
 
@@ -132,6 +132,33 @@ on. No ads, no upsell, no Pro version.
 | Swipe right in the list | Open the dialer |
 | Swipe left in the list | Open the camera |
 | Double-tap the header / empty list | Lock the screen |
+
+---
+
+## Diagnostics
+
+The app keeps a structured log **on the phone**, on by default, and gives you
+the tools to read it. Nothing is uploaded — the app has no internet permission,
+so nothing can be.
+
+- **Diagnostics** (Settings) shows what has been recorded, and offers four ways
+  out for it: save, share, mail it to the maintainer with everything filled in,
+  or wipe it.
+- **Log explorer** filters that log by severity and category, searches across
+  every field, prints the whole log's shape as counts, and expands any event to
+  everything it recorded.
+- **Crash reports** keep the full stack trace, the screen, the last action and
+  whether it was the main thread. A crash from the previous run is recorded on
+  the next start, so a crash loop is visible.
+- The log is capped at 512 KB and 14 days. When it outgrows the cap the oldest
+  records are trimmed — the file is never wiped — and both trims and any dropped
+  records are reported, so the log never quietly loses data.
+- It is **excluded from cloud backup** and from device-to-device transfer. It
+  stays on the phone until you export, share or mail it.
+
+The event schema is in [`tools/logging_schema.json`](tools/logging_schema.json),
+CI validates every event against it, and the reasoning is in
+[`docs/logging.md`](docs/logging.md).
 
 ---
 

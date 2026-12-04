@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nothing leaves the phone by itself — not to a cloud backup, and not through a
+  device-to-device transfer.
+
+  The diagnostics log holds crash stack traces, screen names and app packages.
+  The promise is that it stays on this device until the user exports, shares or
+  mails it. android:allowBackup is false as well; this file is the belt to that
+  brace, and the rule that matters if anyone flips that flag back.
+
+  Used on Android 12 and later (dataExtractionRules).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>

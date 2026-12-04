@@ -14,6 +14,7 @@ It works on one convention, which is why it can be exact:
 Run from the repository root:  python3 tools/validate_logging.py
 """
 
+import glob
 import json
 import os
 import re
@@ -222,6 +223,26 @@ def validate():
                 )
         for key in sorted(set(declared) - set(wanted)):
             problems.append(f"LogGroups.kt places '{key}', which no event uses")
+
+    # A severity compared against a lowercase literal is a silent bug: the levels
+    # are uppercase, so the branch never runs. That is exactly how the crash
+    # record stopped being written synchronously, and how sampling quietly
+    # stopped working, when the severities were uppercased.
+    lowercase_level = re.compile(
+        r'\b(level|severity)\s*==\s*"(trace|debug|info|warn|error|fatal)"'
+    )
+    for path in sorted(
+        glob.glob(os.path.join(JAVA_ROOT, "**", "*.kt"), recursive=True)
+    ):
+        with open(path, encoding="utf-8") as handle:
+            for number, line in enumerate(handle, 1):
+                found = lowercase_level.search(line)
+                if found:
+                    problems.append(
+                        f"{os.path.basename(path)}:{number}: compares "
+                        f"{found.group(1)} to \"{found.group(2)}\" — severities are "
+                        f"uppercase, so this branch never runs"
+                    )
 
     # The Kotlin enums must not drift from the schema enums.
     for kt_name, schema_name in KOTLIN_ENUMS.items():

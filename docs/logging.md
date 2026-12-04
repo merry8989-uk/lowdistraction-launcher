@@ -255,8 +255,9 @@ written:
 data, and a launch problem cannot be debugged without it. The user-visible app
 label is never recorded, because a label can contain a person's own words.
 
-**Retention:** 14 days, pruned automatically on start. **Size cap:** 512 KB, with
-the file rotated automatically. **Sampling:** high-volume info events
+**Retention:** 14 days, pruned automatically on start. **Size cap:** 512 KB — when
+the file outgrows it, the **oldest records are trimmed** and the newest half is
+kept, rather than the whole file being deleted. **Sampling:** high-volume info events
 (`screen_view`, `scroll_depth`, `performance_marker`) keep one record in five;
 `warn` and `error` records and anything carrying an `attempt_id` are always
 kept.
@@ -269,6 +270,17 @@ switch being turned off.
 phone can read it, there is no server that holds a copy, and it leaves only
 through the export, share or mail buttons the user presses themselves. There is
 no dashboard to restrict, because there is no dashboard.
+
+**Backup:** `android:allowBackup` is **false**, and both
+[`backup_rules.xml`](../app/src/main/res/xml/backup_rules.xml) and
+[`data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml)
+exclude every domain. The log therefore does not go to a Google cloud backup and
+does not ride along on a device-to-device transfer. It stays where it is until
+the user sends it.
+
+**Loss is reported:** records dropped because the writer fell behind, and times
+the file was trimmed, are both counted and printed in the report's **Log health**
+section. A log that quietly loses data is worse than a small one.
 
 ## Adding an event
 

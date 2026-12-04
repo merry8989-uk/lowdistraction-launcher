@@ -390,6 +390,9 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------ slow background drift
     private fun startBackgroundDrift() {
+        // Read once per resume instead of once per frame: the tick runs about
+        // twelve times a second while the home screen is visible.
+        glowOn = Look.glowEnabled(this)
         if (bgDrawable == null) {
             val root = findViewById<View>(R.id.root)
             val gd = GradientDrawable().apply {
@@ -413,6 +416,9 @@ class MainActivity : Activity() {
     }
 
     private val bgHandler = Handler(Looper.getMainLooper())
+
+    /** Whether the glow is on, read on resume rather than on every frame. */
+    private var glowOn = true
     private val bgTick = object : Runnable {
         override fun run() {
             val now = SystemClock.uptimeMillis()
@@ -428,7 +434,7 @@ class MainActivity : Activity() {
             // ever being obvious about it. Its colours come from the theme.
             val cx = 0.5f + 0.34f * sin(bgT * 0.045f)
             val cy = 0.5f + 0.30f * cos(bgT * 0.031f)
-            val glow = if (Look.glowEnabled(this@MainActivity)) {
+            val glow = if (glowOn) {
                 Look.glowColor(theme, bgHue)
             } else {
                 theme.bg

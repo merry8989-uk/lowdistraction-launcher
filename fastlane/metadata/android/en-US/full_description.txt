@@ -10,8 +10,10 @@ Back / Home / Lock, and a long-press panel of device shortcuts (torch, sound,
 brightness, Do Not Disturb, tea mode and more).
 
 Privacy: the app declares no INTERNET permission at all, so it cannot make a
-network request — no analytics, no crash reporting, no trackers. Its only
-dependencies are AndroidX.
+network request. It keeps a diagnostics log on the phone — nothing is uploaded,
+nothing goes to a cloud backup, and it leaves only when you export, share or mail
+it. There are no analytics or crash-reporting services, because both of those
+mean uploading.
 
 Features:
 * Text-only, distraction-free app list

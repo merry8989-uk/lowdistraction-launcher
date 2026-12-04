@@ -84,4 +84,26 @@ object LogFormat {
     /** One markdown table cell; an unescaped pipe would break the table. */
     fun markdown(s: String): String =
         s.replace("|", "\\|").replace("\n", " ").ifEmpty { "—" }
+
+    /**
+     * The newest lines that fit inside [budget] bytes, oldest first.
+     *
+     * Used when the log outgrows its cap: the alternative is deleting the whole
+     * file, which throws away every record at once. The newest are the ones worth
+     * keeping, so the file is trimmed from the front instead.
+     */
+    fun newestLines(lines: List<String>, budget: Long): List<String> {
+        if (budget <= 0L) return emptyList()
+        var bytes = 0L
+        val kept = ArrayList<String>()
+        for (i in lines.indices.reversed()) {
+            val line = lines[i]
+            if (line.isEmpty()) continue
+            bytes += line.length + 1
+            kept.add(line)
+            if (bytes >= budget) break
+        }
+        kept.reverse()
+        return kept
+    }
 }

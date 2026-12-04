@@ -19,8 +19,8 @@ android {
         applicationId = "com.lowdistraction.launcher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 42
-        versionName = "1.41"
+        versionCode = 43
+        versionName = "1.42"
     }
 
     signingConfigs {

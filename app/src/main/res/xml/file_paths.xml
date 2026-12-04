@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Paths the app may hand to another app. Read-only sharing of files the user
-  picked out of a search result, plus the diagnostics reports the user chose to
-  export or send. Nothing here is ever uploaded.
+  Paths the app may hand to another app. Read-only, and only for two things:
+
+  * cache/diagnostics — the report files the user chose to export, share or mail.
+  * external storage and the filesystem root — a file the user picked out of a
+    search result and asked to open. Those can live anywhere the user's storage
+    reaches, including a removable card, which is why root-path is here at all.
+
+  Deliberately absent: files-path. It used to be declared as the whole private
+  files directory, which is where diagnostics.log lives — that would have made
+  the app's own log shareable through the provider. Nothing needs it.
+
+  Nothing here is ever uploaded; the app has no internet permission.
 -->
 <paths>
+    <!-- Reports the user chose to export or send. -->
+    <cache-path name="diag_cache" path="diagnostics/" />
+
+    <!-- A file the user picked out of a search result. -->
     <external-path name="external" path="." />
     <root-path name="root" path="." />
-    <!-- Diagnostics exports, written to the app's own private storage. -->
-    <cache-path name="diag_cache" path="diagnostics/" />
-    <files-path name="diag_files" path="." />
 </paths>

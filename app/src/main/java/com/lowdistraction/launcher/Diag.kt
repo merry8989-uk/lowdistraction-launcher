@@ -66,7 +66,11 @@ object Diag {
     /** A stack trace is worth far more room than an ordinary property. */
     private const val TRACE_CAP = 4000
 
-    private const val LEVEL_FATAL = "fatal"
+    private const val LEVEL_INFO = "INFO"
+    private const val LEVEL_FATAL = "FATAL"
+
+    /** How much of the file survives a trim: the newest half. */
+    private const val KEEP_BYTES = MAX_BYTES / 2
 
     /** High-volume events only. Anything an error, or part of an intent→outcome
      *  pair, is never sampled. */
@@ -106,6 +110,18 @@ object Diag {
 
     /** Lines waiting for the writer; a backstop, not a queue limit. */
     private val queued = AtomicInteger(0)
+
+    /**
+     * Records thrown away because the writer fell behind, and times the file was
+     * trimmed because it outgrew its cap. Both are reported, because a log that
+     * quietly loses data is worse than a small one.
+     */
+    private val dropped = AtomicInteger(0)
+    private val trims = AtomicInteger(0)
+
+    fun droppedCount(): Int = dropped.get()
+
+    fun trimCount(): Int = trims.get()
 
     private var appContext: Context? = null
     private var sessionId: String? = null
@@ -247,7 +263,7 @@ object Diag {
         props: List<Pair<String, Any?>>
     ) {
         if (!isEnabled(c)) return
-        if (name in SAMPLED && level == "info" && sampleCounter.incrementAndGet() % SAMPLE_1_IN != 0) {
+        if (name in SAMPLED && level == LEVEL_INFO && sampleCounter.incrementAndGet() % SAMPLE_1_IN != 0) {
             return
         }
         val line = runCatching { line(c, name, level, category, props) }.getOrNull() ?: return
@@ -364,8 +380,12 @@ object Diag {
 
     /** Hands a line to the writer thread. Never blocks the caller on the disk. */
     private fun enqueue(c: Context, line: String) {
-        // If the disk has fallen behind, drop rather than grow without end.
-        if (queued.get() >= MAX_QUEUE) return
+        // If the disk has fallen behind, drop rather than grow without end — and
+        // count it, so the report can say how much was lost.
+        if (queued.get() >= MAX_QUEUE) {
+            dropped.incrementAndGet()
+            return
+        }
         val ctx = c.applicationContext
         queued.incrementAndGet()
         runCatching {
@@ -408,8 +428,20 @@ object Diag {
     private fun append(c: Context, line: String) {
         runCatching {
             val f = file(c)
-            if (f.length() > MAX_BYTES) f.delete()
+            // Outgrowing the cap trims the oldest records instead of deleting the
+            // file: the newest half is what anyone actually wants to read, and a
+            // crash trace from a minute ago must not disappear with it.
+            if (f.length() > MAX_BYTES) trim(f)
             f.appendText(line + "\n")
+        }
+    }
+
+    /** Keeps the newest [KEEP_BYTES] of the file. Writer thread only. */
+    private fun trim(f: File) {
+        runCatching {
+            val kept = LogFormat.newestLines(f.readLines(), KEEP_BYTES)
+            f.writeText(if (kept.isEmpty()) "" else kept.joinToString("\n") + "\n")
+            trims.incrementAndGet()
         }
     }
 

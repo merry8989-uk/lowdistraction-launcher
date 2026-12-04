@@ -67,7 +67,7 @@ object DiagnosticsReport {
         sections.add(Section("Log categories", categoryRows(events)))
         sections.add(Section("Performance", performanceRows(context, events)))
         sections.add(Section("Signals", signalRows(events)))
-        sections.add(Section("Log health", healthRows(events)))
+        sections.add(Section("Log health", healthRows(events, Diag.droppedCount(), Diag.trimCount())))
         sections.add(Section("Crash reports", crashRows(events)))
         sections.add(Section("Usage (local analytics)", usageRows(events)))
         sections.add(Section("Privacy", privacyRows()))
@@ -210,7 +210,11 @@ object DiagnosticsReport {
      * The rule the standard exists for: a log must capture intent *and* outcome.
      * Anything requested without a matching result is called out here.
      */
-    internal fun healthRows(events: List<Diag.Event>): List<Row> {
+    internal fun healthRows(
+        events: List<Diag.Event>,
+        dropped: Int = 0,
+        trims: Int = 0
+    ): List<Row> {
         fun pair(intent: String, result: String, label: String): List<Row> {
             val intents = events.count { it.name == intent }
             val results = events.count { it.name == result }
@@ -227,6 +231,20 @@ object DiagnosticsReport {
         val ids = events.mapNotNull { it.props["attempt_id"] }.toSet()
         out.add(Row("Distinct attempts", ids.size.toString()))
         out.add(Row("Event types seen", events.map { it.name }.toSet().size.toString()))
+        // Loss is stated, not hidden: a log that quietly drops records is worse
+        // than a small one.
+        out.add(
+            Row(
+                "Records dropped",
+                if (dropped == 0) "0 — nothing was lost" else "$dropped (writer fell behind)"
+            )
+        )
+        out.add(
+            Row(
+                "Times the log was trimmed",
+                if (trims == 0) "0 — nothing was lost" else "$trims (oldest records removed)"
+            )
+        )
         return out
     }
 
