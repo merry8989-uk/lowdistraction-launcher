@@ -1,0 +1,15 @@
+Maintenance release — the app itself does not change
+
+- No app code and no resources changed in this release. The launcher looks and
+  behaves exactly as it did in 1.39.
+- The build toolchain moved forward: Kotlin 1.9.25, Gradle wrapper 8.14.8.
+- core-ktx is held at 1.12.0 on purpose. The 1.13 line pulls in
+  androidx.profileinstaller, whose ProfileInstallerReceiver merges into the
+  manifest as an exported component, and MainActivity must stay the only
+  exported entry point.
+- The project's showcase page gained an "Explore more apps by us" section. That
+  is a web page, not part of the app.
+- This release exists to fix distribution rather than features: the 1.40 tag was
+  cut in October before the version had been bumped, and its GitHub release was
+  created by hand, so the release workflow found it already there and skipped
+  attaching the APK. This one is built by CI and carries the APK.
