@@ -11,5 +11,5 @@ Maintenance release — the app itself does not change
   is a web page, not part of the app.
 - This release exists to fix distribution rather than features: the 1.40 tag was
   cut in October before the version had been bumped, and its GitHub release was
-  created by hand, so the release workflow found it already there and skipped
-  attaching the APK. This one is built by CI and carries the APK.
+  created by hand, so the release workflow found the release already there and
+  skipped attaching the APK. Nothing ever shipped as 1.40.
