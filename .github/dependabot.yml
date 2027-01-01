@@ -13,7 +13,7 @@ updates:
       - "security"
     ignore:
       # ---------------------------------------------------------------- toolchain
-      # This project builds with AGP 8.1.4 / Gradle 8.2 / compileSdk 34.
+      # This project builds with AGP 8.1.4 / Gradle 8.14 / compileSdk 34.
       # Gradle 9 removed DependencyHandler.module(Object), which AGP 8.1.x still
       # calls, so a wrapper major breaks the build outright. Kotlin 2.x needs a
       # newer Gradle too, which lands in the same place. Adopting any of these is

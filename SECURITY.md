@@ -22,10 +22,14 @@ public issue for anything exploitable.
   `READ_CALENDAR` — those two are used only by the optional second search bar,
   are asked for at runtime, and nothing is stored or sent anywhere (the app has
   no network access at all).
-- **Only one component is exported.** `MainActivity` must be exported to work
-  as a HOME app. Every service (`FloatingBubbleService`,
-  `AssistiveTouchService`) and every other activity (`SettingsActivity`,
-  `TeaModeActivity`) is `exported="false"`.
+- **One component is open to other apps, plus the system-bound service.**
+  `MainActivity` must be exported to work as a HOME app. `AssistiveTouchService`
+  is also `exported="true"`, because that is the only way Android lets the
+  system bind to an accessibility service — it is guarded by
+  `android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"`, a
+  signature permission only the platform holds, so no other app can bind to it.
+  Everything else (`FloatingBubbleService`, `SettingsActivity`, `TeaModeActivity`,
+  the remaining activities and the `FileProvider`) is `exported="false"`.
 - **The accessibility service reads nothing.** It declares
   `canRetrieveWindowContent="false"` and only fires Back / Home / Recents /
   Lock global actions.
